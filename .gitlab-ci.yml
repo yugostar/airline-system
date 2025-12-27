@@ -1,0 +1,19 @@
+stages:
+  - build
+
+variables:
+  MAVEN_CLI_OPTS: "-B -DskipTests=false"
+
+build:
+  stage: build
+  image: maven:3.9.8-eclipse-temurin-17
+  script:
+    # Keystore не хранится в репозитории.
+    # Если в GitLab CI Variables задан TLS_KEYSTORE_B64 — декодируем во время сборки.
+    - 'if [ -n "$TLS_KEYSTORE_B64" ]; then mkdir -p certs/out && echo "$TLS_KEYSTORE_B64" | base64 -d > certs/out/rs-airline-keystore.p12; fi'
+    - mvn $MAVEN_CLI_OPTS test package
+  artifacts:
+    when: always
+    paths:
+      - target/*.jar
+    expire_in: 7 days
