@@ -7,6 +7,11 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    env:
+      TLS_KEYSTORE_B64: ${{ secrets.TLS_KEYSTORE_B64 }}
+      TLS_KEYSTORE_PASSWORD: ${{ secrets.TLS_KEYSTORE_PASSWORD }}
+
     steps:
       - uses: actions/checkout@v4
 
@@ -14,19 +19,18 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
           cache: maven
 
-      # Keystore не хранится в репозитории.
-      # Если задан секрет TLS_KEYSTORE_B64 — декодируем во время сборки (для проверки, что секреты подключены корректно).
       - name: Restore TLS keystore from secrets (optional)
-        if: ${{ secrets.TLS_KEYSTORE_B64 != '' }}
+        if: ${{ env.TLS_KEYSTORE_B64 != '' }}
+        shell: bash
         run: |
           mkdir -p certs/out
-          echo "${{ secrets.TLS_KEYSTORE_B64 }}" | base64 -d > certs/out/rs-airline-keystore.p12
+          echo "$TLS_KEYSTORE_B64" | base64 -d > certs/out/rs-airline-keystore.p12
 
       - name: Build & test
-        run: mvn -B test package
+        run: ./mvnw -B test package
 
       - name: Upload artifact (jar)
         uses: actions/upload-artifact@v4
