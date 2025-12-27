@@ -22,8 +22,11 @@ jobs:
           java-version: '21'
           cache: maven
 
+      - name: Make mvnw executable
+        run: chmod +x mvnw
+
       - name: Restore TLS keystore from secrets (optional)
-        if: ${{ env.TLS_KEYSTORE_B64 != '' }}
+        if: ${{ env.TLS_KEYSTORE_B64 }}
         shell: bash
         run: |
           mkdir -p certs/out
